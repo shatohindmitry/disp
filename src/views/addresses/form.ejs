@@ -1,0 +1,30 @@
+<h1><%= title %></h1>
+
+<form method="POST" action="<%= address.id ? '/addresses/' + address.id : '/addresses' %>">
+  <div class="form-group">
+    <label for="kladr_code">Код КЛАДР</label>
+    <input type="text" id="kladr_code" name="kladr_code" value="<%= address.kladr_code || '' %>">
+  </div>
+  <div class="form-group">
+    <label for="region">Регион</label>
+    <input type="text" id="region" name="region" value="<%= address.region || '' %>">
+  </div>
+  <div class="form-group">
+    <label for="city">Город</label>
+    <input type="text" id="city" name="city" value="<%= address.city || '' %>">
+  </div>
+  <div class="form-group">
+    <label for="street">Улица</label>
+    <input type="text" id="street" name="street" value="<%= address.street || '' %>">
+  </div>
+  <div class="form-group">
+    <label for="building">Дом</label>
+    <input type="text" id="building" name="building" value="<%= address.building || '' %>">
+  </div>
+  <div class="form-group">
+    <label for="building_ext">Корпус/строение</label>
+    <input type="text" id="building_ext" name="building_ext" value="<%= address.building_ext || '' %>">
+  </div>
+  <button type="submit" class="btn btn-primary">Сохранить</button>
+  <a href="/addresses" class="btn">Отмена</a>
+</form>

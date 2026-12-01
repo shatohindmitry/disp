@@ -1,0 +1,45 @@
+<h1><%= title %></h1>
+
+<form method="POST" action="<%= contract.id ? '/contracts/' + contract.id : '/contracts' %>">
+  <div class="form-row">
+    <div class="form-group">
+      <label for="number">Номер договора *</label>
+      <input type="text" id="number" name="number" value="<%= contract.number || '' %>" required>
+    </div>
+    <div class="form-group">
+      <label for="date">Дата</label>
+      <input type="date" id="date" name="date" value="<%= contract.date ? new Date(contract.date).toISOString().split('T')[0] : '' %>">
+    </div>
+  </div>
+  <div class="form-group">
+    <label for="organization_id">Организация</label>
+    <select id="organization_id" name="organization_id" required>
+      <option value="">— выберите —</option>
+      <% organizations.forEach(o => { %>
+      <option value="<%= o.id %>" <%= contract.organization_id == o.id ? 'selected' : '' %>><%= o.name %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="start_date">Дата начала действия</label>
+      <input type="date" id="start_date" name="start_date" value="<%= contract.start_date ? new Date(contract.start_date).toISOString().split('T')[0] : '' %>">
+    </div>
+    <div class="form-group">
+      <label for="end_date">Дата окончания</label>
+      <input type="date" id="end_date" name="end_date" value="<%= contract.end_date ? new Date(contract.end_date).toISOString().split('T')[0] : '' %>">
+    </div>
+  </div>
+  <div class="form-check">
+    <label>
+      <input type="checkbox" name="is_active" value="1" <%= contract.is_active !== false ? 'checked' : '' %>>
+      Активен
+    </label>
+  </div>
+  <div class="form-group">
+    <label for="note">Примечание</label>
+    <textarea id="note" name="note"><%= contract.note || '' %></textarea>
+  </div>
+  <button type="submit" class="btn btn-primary">Сохранить</button>
+  <a href="/contracts" class="btn">Отмена</a>
+</form>

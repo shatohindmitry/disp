@@ -1,0 +1,166 @@
+<div class="section-header">
+  <h1>Заявка <%= request.number %></h1>
+  <div>
+    <% if (canEdit) { %>
+    <a href="/requests/<%= request.id %>/edit" class="btn">Редактировать</a>
+    <% } %>
+    <% if (canManage && hasRole('admin', 'dispatcher', 'director')) { %>
+    <button type="button" class="btn btn-success" data-close-toggle="close-panel-<%= request.id %>">Закрыть заявку</button>
+    <div id="close-panel-<%= request.id %>" class="close-panel" hidden>
+      <form method="POST" action="/requests/<%= request.id %>/close" class="form-inline">
+        <div class="form-group">
+          <label for="result_state_id">Новое состояние объекта</label>
+          <select id="result_state_id" name="result_state_id" required>
+            <option value="">— выберите состояние —</option>
+            <% states.forEach(s => { %>
+            <option value="<%= s.id %>" <%= request.result_state_id == s.id ? 'selected' : '' %>><%= s.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-success">Подтвердить закрытие</button>
+        <button type="button" class="btn" data-close-cancel="close-panel-<%= request.id %>">Отмена</button>
+      </form>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<div class="card">
+  <table class="info-table">
+    <tr><td>Номер</td><td><%= request.number %></td></tr>
+    <tr><td>Дата</td><td><%= new Date(request.date).toLocaleString('ru-RU') %></td></tr>
+    <tr><td>Объект</td><td><%= request.object_number || '—' %></td></tr>
+    <tr><td>Адрес</td><td><%= request.full_address || '—' %></td></tr>
+    <tr><td>Организация</td><td><%= request.org_name || '—' %></td></tr>
+    <tr><td>Описание</td><td><%= request.description %></td></tr>
+    <tr><td>Источник</td><td><%= request.source || '—' %></td></tr>
+    <tr><td>Создал</td><td><%= request.created_by_name || '—' %></td></tr>
+    <tr><td>Механик</td><td><%= request.mechanic_name || '—' %></td></tr>
+    <tr><td>Статус</td><td><span class="status status-<%= request.status_id %>"><%= request.status_name %></span></td></tr>
+    <tr><td>Состояние объекта в заявке</td><td><%= request.new_state_name || '—' %></td></tr>
+    <tr><td>Итоговое состояние объекта</td><td><%= request.result_state_name || '—' %></td></tr>
+    <tr><td>Описание работ</td><td><%= request.work_description || '—' %></td></tr>
+    <tr><td>Примечание</td><td><%= request.note || '—' %></td></tr>
+  </table>
+</div>
+
+<h2>Хронология работы по заявке</h2>
+<div class="card">
+  <p>
+    Начало работ: <strong><%= timeline.workLabel === '—' ? '—' : actions.find(a => a.action === 'started')?.timeLabel || '—' %></strong>
+    &nbsp;|&nbsp; Окончание работ: <strong><%= actions.find(a => a.action === 'finished')?.timeLabel || '—' %></strong>
+    &nbsp;|&nbsp; Длительность работ: <strong><%= timeline.workLabel %></strong>
+    &nbsp;|&nbsp; Полный цикл: <strong><%= timeline.cycleLabel %></strong>
+  </p>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Событие</th>
+        <th>Время</th>
+        <th>Пользователь</th>
+        <th>Исполнитель / получатель</th>
+        <th>Прошло с поступления</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% actions.forEach(a => { %>
+      <tr>
+        <td><%= a.label %></td>
+        <td><%= a.timeLabel %></td>
+        <td><%= a.user_name || '—' %></td>
+        <td><%= a.target_name || '—' %></td>
+        <td><%= a.offsetLabel %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<% if (request.status_id === REQUEST_STATUS.NEW && hasRole('admin', 'dispatcher', 'director')) { %>
+<h2>Назначить механика</h2>
+<form method="POST" action="/requests/<%= request.id %>/assign" class="form-inline">
+  <select name="mechanic_user_id" required>
+    <option value="">— выберите механика —</option>
+    <% mechanics.forEach(m => { %>
+    <option value="<%= m.id %>"><%= m.full_name %></option>
+    <% }) %>
+  </select>
+  <button type="submit" class="btn btn-primary">Назначить</button>
+</form>
+<% } %>
+
+<% if (request.mechanic_user_id == user.id && request.status_id < REQUEST_STATUS.DONE) { %>
+<% if (request.status_id === REQUEST_STATUS.ASSIGNED) { %>
+<h2>Приём заявки в работу</h2>
+<form method="POST" action="/requests/<%= request.id %>/accept" class="form-inline">
+  <button type="submit" class="btn">Принять к исполнению</button>
+</form>
+<form method="POST" action="/requests/<%= request.id %>/start" class="form-inline">
+  <button type="submit" class="btn btn-primary">Начать работу</button>
+</form>
+<% } %>
+<h2>Выполнение работ</h2>
+<form method="POST" action="/requests/<%= request.id %>/close">
+  <div class="form-group">
+    <label for="work_description">Описание выполненных работ</label>
+    <textarea id="work_description" name="work_description" rows="4"><%= request.work_description || '' %></textarea>
+  </div>
+  <button type="submit" class="btn btn-success">Завершить работу</button>
+</form>
+<p>После завершения работ диспетчер закрывает заявку и указывает итоговое состояние объекта.</p>
+<% } %>
+
+<h2>Файлы</h2>
+<% if (canManage) { %>
+<form method="POST" action="/requests/<%= request.id %>/add-file" enctype="multipart/form-data">
+  <input type="file" name="file" required>
+  <button type="submit" class="btn">Загрузить</button>
+</form>
+<% } %>
+<% if (files.length) { %>
+<ul>
+  <% files.forEach(f => { %>
+  <li><a href="/<%= f.file_path %>"><%= f.original_name || f.file_path %></a></li>
+  <% }) %>
+</ul>
+<% } else { %>
+<p>Нет файлов</p>
+<% } %>
+
+<h2>Использованные материалы</h2>
+<% if (canManage) { %>
+<form method="POST" action="/requests/<%= request.id %>/add-material" class="form-row">
+  <div class="form-group">
+    <input type="text" name="material_name" placeholder="Наименование" required>
+  </div>
+  <div class="form-group">
+    <input type="number" name="quantity" placeholder="Кол-во" step="0.01">
+  </div>
+  <div class="form-group">
+    <input type="text" name="unit" placeholder="Ед. изм.">
+  </div>
+  <div class="form-group">
+    <input type="number" name="price" placeholder="Цена" step="0.01">
+  </div>
+  <button type="submit" class="btn">Добавить</button>
+</form>
+<% } %>
+<% if (materials.length) { %>
+<table class="table">
+  <thead>
+    <tr><th>Материал</th><th>Количество</th><th>Ед.</th><th>Цена</th></tr>
+  </thead>
+  <tbody>
+    <% materials.forEach(m => { %>
+    <tr>
+      <td><%= m.material_name %></td>
+      <td><%= m.quantity || '—' %></td>
+      <td><%= m.unit || '—' %></td>
+      <td><%= m.price || '—' %></td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>
+<% } else { %>
+<p>Материалы не добавлены</p>
+<% } %>

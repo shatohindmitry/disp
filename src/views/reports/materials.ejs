@@ -1,0 +1,62 @@
+<div class="section-header">
+  <h1>Расход материалов</h1>
+  <a href="/reports" class="btn">Назад к отчётам</a>
+</div>
+
+<form method="GET" class="filter-form">
+  <div class="form-row">
+    <div class="form-group">
+      <label for="date_from">Дата с</label>
+      <input type="date" id="date_from" name="date_from" value="<%= filters.date_from || '' %>">
+    </div>
+    <div class="form-group">
+      <label for="date_to">Дата по</label>
+      <input type="date" id="date_to" name="date_to" value="<%= filters.date_to || '' %>">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="object_id">Объект</label>
+      <select id="object_id" name="object_id">
+        <option value="">Все</option>
+        <% objects.forEach(o => { %>
+        <option value="<%= o.id %>" <%= filters.object_id == o.id ? 'selected' : '' %>><%= o.number %><%= o.full_address ? ' — ' + o.full_address : '' %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="organization_id">Организация</label>
+      <select id="organization_id" name="organization_id">
+        <option value="">Все</option>
+        <% organizations.forEach(o => { %>
+        <option value="<%= o.id %>" <%= filters.organization_id == o.id ? 'selected' : '' %>><%= o.name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="material">Материал</label>
+      <input type="text" id="material" name="material" value="<%= filters.material || '' %>" placeholder="Поиск по названию">
+    </div>
+  </div>
+</form>
+
+<table class="table">
+  <thead>
+    <tr><th>Заявка</th><th>Дата</th><th>Объект</th><th>Организация</th><th>Материал</th><th>Количество</th><th>Ед.</th><th>Цена</th><th>Сумма</th></tr>
+  </thead>
+  <tbody>
+    <% materials.forEach(m => { %>
+    <tr>
+      <td><% if (m.request_id) { %><a href="/requests/<%= m.request_id %>"><%= m.request_number || '—' %></a><% } else { %>—<% } %></td>
+      <td><%= m.request_date ? new Date(m.request_date).toLocaleDateString('ru-RU') : '—' %></td>
+      <td><% if (m.object_id) { %><a href="/objects/<%= m.object_id %>"><%= m.object_number || '—' %></a><% } else { %>—<% } %></td>
+      <td><%= m.org_name || '—' %></td>
+      <td><%= m.material_name %></td>
+      <td><%= m.quantity || '—' %></td>
+      <td><%= m.unit || '—' %></td>
+      <td><%= m.price || '—' %></td>
+      <td><%= (m.quantity && m.price) ? (m.quantity * m.price).toFixed(2) : '—' %></td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>

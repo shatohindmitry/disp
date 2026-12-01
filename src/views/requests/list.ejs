@@ -1,0 +1,50 @@
+<div class="section-header">
+  <h1>Заявки</h1>
+  <% if (hasRole('admin', 'dispatcher', 'director')) { %>
+  <a href="/requests/new" class="btn btn-primary">Новая заявка</a>
+  <% } %>
+</div>
+
+<form method="GET" class="filter-form">
+  <div class="form-row">
+    <div class="form-group">
+      <label for="status_id">Статус</label>
+      <select id="status_id" name="status_id">
+        <option value="">Все</option>
+        <% statuses.forEach(s => { %>
+        <option value="<%= s.id %>" <%= filters.status_id == s.id ? 'selected' : '' %>><%= s.name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="date_from">Дата с</label>
+      <input type="date" id="date_from" name="date_from" value="<%= filters.date_from || '' %>">
+    </div>
+    <div class="form-group">
+      <label for="date_to">Дата по</label>
+      <input type="date" id="date_to" name="date_to" value="<%= filters.date_to || '' %>">
+    </div>
+    <div class="form-group">
+      <button type="submit" class="btn">Фильтр</button>
+    </div>
+  </div>
+</form>
+
+<table class="table">
+  <thead>
+    <tr><th>Номер</th><th>Дата</th><th>Адрес</th><th>Описание</th><th>Механик</th><th>Статус</th><th></th></tr>
+  </thead>
+  <tbody>
+    <% requests.forEach(r => { %>
+    <tr>
+      <td><%= r.number %></td>
+      <td><%= new Date(r.date).toLocaleDateString('ru-RU') %></td>
+      <td><%= r.full_address || '—' %></td>
+      <td><%= r.description %></td>
+      <td><%= r.mechanic_name || '—' %></td>
+      <td><span class="status status-<%= r.status_id %>"><%= r.status_name %></span></td>
+      <td><a href="/requests/<%= r.id %>">Открыть</a></td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>

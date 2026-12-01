@@ -1,0 +1,24 @@
+<h1>Отчёты</h1>
+
+<div class="stats-grid">
+  <a href="/reports/requests" class="stat-card stat-card-link">
+    <div class="stat-label">Отчёт по заявкам</div>
+    <p>Все заявки за период с детализацией</p>
+  </a>
+  <% if (canViewTime) { %>
+  <a href="/reports/worktime" class="stat-card stat-card-link">
+    <div class="stat-label">Учёт времени работы по заявкам</div>
+    <p>Начало, окончание и длительность работ по каждой заявке</p>
+  </a>
+  <a href="/reports/time" class="stat-card stat-card-link">
+    <div class="stat-label">История состояний объектов</div>
+    <p>Журнал изменений состояний объектов с указанием исполнителя</p>
+  </a>
+  <% } %>
+  <% if (canViewMaterials) { %>
+  <a href="/reports/materials" class="stat-card stat-card-link">
+    <div class="stat-label">Расход материалов</div>
+    <p>Использованные материалы по заявкам</p>
+  </a>
+  <% } %>
+</div>

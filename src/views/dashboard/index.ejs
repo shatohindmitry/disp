@@ -1,0 +1,81 @@
+<h1>Главная панель</h1>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-number"><%= activeRequests %></div>
+    <div class="stat-label">Активных заявок</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number"><%= mechanics %></div>
+    <div class="stat-label">Свободных механиков</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number"><%= objects %></div>
+    <div class="stat-label">Объектов</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <h2>Заявки</h2>
+    <% if (hasRole('admin', 'dispatcher', 'director')) { %>
+      <a href="/requests/new" class="btn btn-primary">Новая заявка</a>
+    <% } %>
+  </div>
+
+  <form method="GET" class="filter-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="mechanic_user_id">Механик</label>
+        <select id="mechanic_user_id" name="mechanic_user_id">
+          <option value="">Все</option>
+          <% mechanicUsers.forEach(m => { %>
+          <option value="<%= m.id %>" <%= filters.mechanic_user_id == m.id ? 'selected' : '' %>><%= m.full_name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="status_id">Статус</label>
+        <select id="status_id" name="status_id">
+          <option value="">Все</option>
+          <% statuses.forEach(s => { %>
+          <option value="<%= s.id %>" <%= filters.status_id == s.id ? 'selected' : '' %>><%= s.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="date_from">Дата и время с</label>
+        <input type="datetime-local" step="1" id="date_from" name="date_from" value="<%= filters.date_from || '' %>">
+      </div>
+      <div class="form-group">
+        <label for="date_to">Дата и время по</label>
+        <input type="datetime-local" step="1" id="date_to" name="date_to" value="<%= filters.date_to || '' %>">
+      </div>
+    </div>
+  </form>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Номер</th>
+        <th>Дата</th>
+        <th>Объект</th>
+        <th>Описание</th>
+        <th>Механик</th>
+        <th>Статус</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% requests.forEach(r => { %>
+      <tr>
+        <td><a href="/requests/<%= r.id %>"><%= r.number %></a></td>
+        <td><%= new Date(r.date).toLocaleString('ru-RU') %></td>
+        <td><% if (r.object_id) { %><a href="/objects/<%= r.object_id %>"><%= r.object_number || '—' %></a><% } else { %>—<% } %></td>
+        <td><%= r.description %></td>
+        <td><%= r.mechanic_name || '—' %></td>
+        <td><span class="status status-<%= r.status_id %>"><%= r.status_name %></span></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

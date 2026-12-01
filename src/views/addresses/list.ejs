@@ -1,0 +1,44 @@
+<div class="section-header">
+  <h1>Адреса</h1>
+  <% if (hasRole('admin', 'dispatcher', 'director')) { %>
+  <a href="/addresses/new" class="btn btn-primary">Новый адрес</a>
+  <% } %>
+</div>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Код КЛАДР</th>
+      <th>Регион</th>
+      <th>Город</th>
+      <th>Улица</th>
+      <th>Дом</th>
+      <th>Полный адрес</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% addresses.forEach(a => { %>
+    <tr>
+      <td><%= a.id %></td>
+      <td><%= a.kladr_code || '—' %></td>
+      <td><%= a.region || '—' %></td>
+      <td><%= a.city || '—' %></td>
+      <td><%= a.street || '—' %></td>
+      <td><%= a.building || '—' %></td>
+      <td><%= a.full_address %></td>
+      <td>
+        <% if (hasRole('admin', 'dispatcher', 'director')) { %>
+        <a href="/addresses/<%= a.id %>/edit">Редакт.</a>
+        <% } %>
+        <% if (roleName === 'admin') { %>
+        <form method="POST" action="/addresses/<%= a.id %>/delete" style="display:inline">
+          <button type="submit" onclick="return confirm('Удалить?')">Удалить</button>
+        </form>
+        <% } %>
+      </td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>

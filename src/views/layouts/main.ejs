@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title : 'Диспетчеризация лифтов' %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <% if (user) { %>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="navbar-brand">Диспетчеризация</a>
+      <ul class="navbar-nav">
+        <li><a href="/">Главная</a></li>
+        <li><a href="/requests">Заявки</a></li>
+        <% if (roleName !== 'mechanic') { %>
+        <li><a href="/objects">Объекты</a></li>
+        <li><a href="/addresses">Адреса</a></li>
+        <li><a href="/organizations">Организации</a></li>
+        <li><a href="/contracts">Договоры</a></li>
+        <% } %>
+        <% if (roleName === 'admin' || roleName === 'director' || roleName === 'accountant') { %>
+        <li><a href="/reports">Отчёты</a></li>
+        <% } %>
+        <% if (roleName === 'admin') { %>
+        <li><a href="/users">Пользователи</a></li>
+        <li><a href="/kladr">КЛАДР</a></li>
+        <% } %>
+        <li><a href="/auth/logout" class="logout">Выход</a></li>
+      </ul>
+      <div class="navbar-user"><%= user.full_name %></div>
+    </div>
+  </nav>
+  <% } %>
+
+  <main class="container">
+    <%- body %>
+  </main>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<h1><%= title %></h1>
+
+<form method="POST" action="<%= org.id ? '/organizations/' + org.id : '/organizations' %>">
+  <div class="form-row">
+    <div class="form-group">
+      <label for="code">Код</label>
+      <input type="text" id="code" name="code" value="<%= org.code || '' %>">
+    </div>
+    <div class="form-group">
+      <label for="name">Наименование *</label>
+      <input type="text" id="name" name="name" value="<%= org.name || '' %>" required>
+    </div>
+  </div>
+  <div class="form-group">
+    <label for="full_name">Полное наименование</label>
+    <input type="text" id="full_name" name="full_name" value="<%= org.full_name || '' %>">
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="inn">ИНН</label>
+      <input type="text" id="inn" name="inn" value="<%= org.inn || '' %>">
+    </div>
+    <div class="form-group">
+      <label for="kpp">КПП</label>
+      <input type="text" id="kpp" name="kpp" value="<%= org.kpp || '' %>">
+    </div>
+  </div>
+  <div class="form-group">
+    <label for="note">Примечание</label>
+    <textarea id="note" name="note"><%= org.note || '' %></textarea>
+  </div>
+  <button type="submit" class="btn btn-primary">Сохранить</button>
+  <a href="/organizations" class="btn">Отмена</a>
+</form>

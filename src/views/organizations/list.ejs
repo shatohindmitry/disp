@@ -1,0 +1,32 @@
+<div class="section-header">
+  <h1>Организации</h1>
+  <% if (hasRole('admin', 'dispatcher', 'director')) { %>
+  <a href="/organizations/new" class="btn btn-primary">Новая организация</a>
+  <% } %>
+</div>
+
+<table class="table">
+  <thead>
+    <tr><th>Код</th><th>Наименование</th><th>ИНН</th><th>КПП</th><th></th></tr>
+  </thead>
+  <tbody>
+    <% organizations.forEach(o => { %>
+    <tr>
+      <td><%= o.code || '—' %></td>
+      <td><%= o.name %></td>
+      <td><%= o.inn || '—' %></td>
+      <td><%= o.kpp || '—' %></td>
+      <td>
+        <% if (hasRole('admin')) { %>
+        <a href="/organizations/<%= o.id %>/edit">Редакт.</a>
+        <% } %>
+        <% if (roleName === 'admin') { %>
+        <form method="POST" action="/organizations/<%= o.id %>/delete" style="display:inline">
+          <button type="submit" onclick="return confirm('Удалить?')">Удалить</button>
+        </form>
+        <% } %>
+      </td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>

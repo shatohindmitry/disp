@@ -1,0 +1,91 @@
+<h1><%= title %></h1>
+
+<form method="POST" action="<%= object.id ? '/objects/' + object.id : '/objects' %>">
+  <div class="form-row">
+    <div class="form-group">
+      <label for="number">Номер объекта</label>
+      <input type="text" id="number" name="number" value="<%= object.number || '' %>" required>
+    </div>
+    <div class="form-group">
+      <label for="object_type_id">Тип объекта</label>
+      <select id="object_type_id" name="object_type_id" required>
+        <% types.forEach(t => { %>
+        <option value="<%= t.id %>" <%= object.object_type_id == t.id ? 'selected' : '' %>><%= t.name %></option>
+        <% }) %>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label for="address_id">Адрес</label>
+    <select id="address_id" name="address_id" required>
+      <option value="">— выберите адрес —</option>
+      <% addresses.forEach(a => { %>
+      <option value="<%= a.id %>" <%= object.address_id == a.id ? 'selected' : '' %>><%= a.full_address %></option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="organization_id">Организация-владелец</label>
+      <select id="organization_id" name="organization_id">
+        <option value="">— выберите —</option>
+        <% organizations.forEach(o => { %>
+        <option value="<%= o.id %>" <%= object.organization_id == o.id ? 'selected' : '' %>><%= o.name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="state_id">Состояние</label>
+      <select id="state_id" name="state_id" required>
+        <% states.forEach(s => { %>
+        <option value="<%= s.id %>" <%= (object.state_id || 1) == s.id ? 'selected' : '' %>><%= s.name %></option>
+        <% }) %>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="manufacture_date">Дата выпуска</label>
+      <input type="date" id="manufacture_date" name="manufacture_date" value="<%= object.manufacture_date || '' %>">
+    </div>
+    <div class="form-group">
+      <label for="verification_date">Дата поверки</label>
+      <input type="date" id="verification_date" name="verification_date" value="<%= object.verification_date || '' %>">
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label for="note">Примечание</label>
+    <textarea id="note" name="note"><%= object.note || '' %></textarea>
+  </div>
+
+  <% if (object.id) { %>
+  <hr>
+  <h3>Изменение состояния</h3>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="state_id">Новое состояние</label>
+      <select id="state_id" name="state_id">
+        <option value="">— без изменения —</option>
+        <% states.forEach(s => { %>
+        <option value="<%= s.id %>" <%= object.state_id == s.id ? 'selected' : '' %>><%= s.name %></option>
+        <% }) %>
+      </select>
+    </div>
+  </div>
+  <div class="form-group">
+    <label for="state_reason">Причина изменения</label>
+    <input type="text" id="state_reason" name="state_reason">
+  </div>
+  <div class="form-group">
+    <label for="state_comment">Комментарий</label>
+    <textarea id="state_comment" name="state_comment"></textarea>
+  </div>
+  <% } %>
+
+  <button type="submit" class="btn btn-primary">Сохранить</button>
+  <a href="/objects" class="btn">Отмена</a>
+</form>

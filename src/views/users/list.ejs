@@ -1,0 +1,27 @@
+<div class="section-header">
+  <h1>Пользователи</h1>
+  <a href="/users/new" class="btn btn-primary">Новый пользователь</a>
+</div>
+
+<table class="table">
+  <thead>
+    <tr><th>Имя пользователя</th><th>ФИО</th><th>Роль</th><th>Телефон</th><th>Активен</th><th></th></tr>
+  </thead>
+  <tbody>
+    <% users.forEach(u => { %>
+    <tr>
+      <td><%= u.username %></td>
+      <td><%= u.full_name %></td>
+      <td><%= u.role_name || '—' %></td>
+      <td><%= u.phone || '—' %></td>
+      <td><%= u.is_active ? 'Да' : 'Нет' %></td>
+      <td>
+        <a href="/users/<%= u.id %>/edit">Редакт.</a>
+        <form method="POST" action="/users/<%= u.id %>/toggle" style="display:inline">
+          <button type="submit"><%= u.is_active ? 'Заблокировать' : 'Разблокировать' %></button>
+        </form>
+      </td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>

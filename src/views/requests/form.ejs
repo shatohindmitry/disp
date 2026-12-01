@@ -1,0 +1,151 @@
+<h1><%= title %></h1>
+
+<form method="POST" action="<%= request.id ? '/requests/' + request.id : '/requests' %>">
+  <div class="form-group">
+    <label for="object_id">Объект</label>
+    <select id="object_id" name="object_id">
+      <option value="">— выберите объект —</option>
+      <% objects.forEach(o => { %>
+      <option value="<%= o.id %>" <%= request.object_id == o.id ? 'selected' : '' %>><%= o.number %> — <%= o.full_address || '' %></option>
+      <% }) %>
+    </select>
+  </div>
+
+  <input type="hidden" id="current_state_id" name="current_state_id" value="<%= request.current_state_id || '' %>">
+
+  <div class="form-group">
+    <label for="new_state_id">Новое состояние объекта</label>
+    <select id="new_state_id" name="new_state_id">
+      <option value="">— без изменения —</option>
+      <% states.forEach(s => { %>
+      <option value="<%= s.id %>" <%= (request.new_state_id || (request.id ? 1 : 10)) == s.id ? 'selected' : '' %>><%= s.name %></option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="address_id">Адрес</label>
+    <select id="address_id" name="address_id" required>
+      <option value="">— выберите адрес —</option>
+      <% addresses.forEach(a => { %>
+      <option value="<%= a.id %>" <%= request.address_id == a.id ? 'selected' : '' %>><%= a.full_address %></option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="organization_id">Организация-владелец</label>
+    <select id="organization_id" name="organization_id">
+      <option value="">— выберите —</option>
+      <% organizations.forEach(o => { %>
+      <option value="<%= o.id %>" <%= request.organization_id == o.id ? 'selected' : '' %>><%= o.name %></option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="description">Описание проблемы *</label>
+    <textarea id="description" name="description" required><%= request.description || '' %></textarea>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="source">Источник заявки</label>
+      <select id="source" name="source">
+        <option value="phone" <%= request.source === 'phone' ? 'selected' : '' %>>По телефону</option>
+        <option value="email" <%= request.source === 'email' ? 'selected' : '' %>>Email</option>
+        <option value="mobile" <%= request.source === 'mobile' ? 'selected' : '' %>>Мобильное приложение</option>
+        <option value="other" <%= request.source === 'other' ? 'selected' : '' %>>Другое</option>
+      </select>
+    </div>
+    <% if (roleName === 'admin' || roleName === 'dispatcher') { %>
+    <div class="form-group">
+      <label for="mechanic_user_id">Назначить механика</label>
+      <select id="mechanic_user_id" name="mechanic_user_id">
+        <option value="">— выберите —</option>
+        <% mechanics.forEach(m => { %>
+        <option value="<%= m.id %>" <%= request.mechanic_user_id == m.id ? 'selected' : '' %>><%= m.full_name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="note">Примечание</label>
+    <textarea id="note" name="note"><%= request.note || '' %></textarea>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Сохранить</button>
+  <a href="/requests" class="btn">Отмена</a>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const objectSelect = document.getElementById('object_id');
+  const addressSelect = document.getElementById('address_id');
+  const orgSelect = document.getElementById('organization_id');
+  const currentStateInput = document.getElementById('current_state_id');
+  const newStateSelect = document.getElementById('new_state_id');
+
+  if (!objectSelect) return;
+
+  function lockFields(disabled) {
+    addressSelect.disabled = disabled;
+    orgSelect.disabled = disabled;
+    let hiddenAddr = document.getElementById('hidden_address_id');
+    let hiddenOrg = document.getElementById('hidden_organization_id');
+    if (disabled) {
+      if (!hiddenAddr) {
+        hiddenAddr = document.createElement('input');
+        hiddenAddr.type = 'hidden';
+        hiddenAddr.id = 'hidden_address_id';
+        hiddenAddr.name = 'address_id';
+        objectSelect.form.appendChild(hiddenAddr);
+      }
+      hiddenAddr.value = addressSelect.value;
+      if (!hiddenOrg) {
+        hiddenOrg = document.createElement('input');
+        hiddenOrg.type = 'hidden';
+        hiddenOrg.id = 'hidden_organization_id';
+        hiddenOrg.name = 'organization_id';
+        objectSelect.form.appendChild(hiddenOrg);
+      }
+      hiddenOrg.value = orgSelect.value;
+    } else {
+      if (hiddenAddr) hiddenAddr.remove();
+      if (hiddenOrg) hiddenOrg.remove();
+    }
+  }
+
+  objectSelect.addEventListener('change', async function () {
+    const id = this.value;
+    if (!id) {
+      lockFields(false);
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/objects/' + id + '/data');
+      if (!res.ok) throw new Error('Network error');
+      const data = await res.json();
+
+      if (data.address_id) addressSelect.value = data.address_id;
+      else addressSelect.value = '';
+
+      if (data.organization_id) orgSelect.value = data.organization_id;
+      else orgSelect.value = '';
+
+      if (data.state_id) currentStateInput.value = data.state_id;
+
+      lockFields(true);
+    } catch (err) {
+      console.error('Ошибка загрузки данных объекта:', err);
+    }
+  });
+
+  if (objectSelect.value) {
+    lockFields(true);
+  }
+});
+</script>

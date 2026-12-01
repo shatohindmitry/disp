@@ -1,0 +1,45 @@
+<div class="section-header">
+  <h1>История состояний: <%= object.number %></h1>
+  <a href="/objects/<%= object.id %>" class="btn">Назад к объекту</a>
+</div>
+
+<form method="GET" class="filter-form">
+  <div class="form-row">
+    <div class="form-group">
+      <label for="request_id">Заявка</label>
+      <select id="request_id" name="request_id">
+        <option value="">Все</option>
+        <% requests.forEach(r => { %>
+        <option value="<%= r.id %>" <%= filters.request_id == r.id ? 'selected' : '' %>><%= r.number %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="date_from">Дата/время с</label>
+      <input type="datetime-local" step="1" id="date_from" name="date_from" value="<%= filters.date_from || '' %>">
+    </div>
+    <div class="form-group">
+      <label for="date_to">Дата/время по</label>
+      <input type="datetime-local" step="1" id="date_to" name="date_to" value="<%= filters.date_to || '' %>">
+    </div>
+  </div>
+</form>
+
+<table class="table">
+  <thead>
+    <tr><th>Дата</th><th>Заявка</th><th>Было</th><th>Стало</th><th>Кто изменил</th><th>Причина</th><th>Комментарий</th></tr>
+  </thead>
+  <tbody>
+    <% history.forEach(h => { %>
+    <tr>
+      <td><%= new Date(h.changed_at).toLocaleString('ru-RU') %></td>
+      <td><% if (h.request_id && h.request_number) { %><a href="/requests/<%= h.request_id %>"><%= h.request_number %></a><% } else { %>—<% } %></td>
+      <td><%= h.old_state_name || '—' %></td>
+      <td><%= h.new_state_name %></td>
+      <td><%= h.changed_by_name || '—' %></td>
+      <td><%= h.reason || '—' %></td>
+      <td><%= h.comment || '—' %></td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>

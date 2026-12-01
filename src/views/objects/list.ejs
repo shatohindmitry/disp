@@ -1,0 +1,40 @@
+<div class="section-header">
+  <h1>Объекты</h1>
+  <% if (hasRole('admin', 'dispatcher', 'director')) { %>
+  <a href="/objects/new" class="btn btn-primary">Новый объект</a>
+  <% } %>
+</div>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Номер</th>
+      <th>Тип</th>
+      <th>Адрес</th>
+      <th>Организация</th>
+      <th>Состояние</th>
+      <th>Дата выпуска</th>
+      <th>Дата поверки</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% objects.forEach(o => { %>
+    <tr>
+      <td><%= o.number %></td>
+      <td><%= o.type_name || '—' %></td>
+      <td><%= o.full_address || '—' %></td>
+      <td><%= o.org_name || '—' %></td>
+      <td><span class="status status-<%= o.state_id %>"><%= o.state_name %></span></td>
+      <td><%= o.manufacture_date ? new Date(o.manufacture_date).toLocaleDateString('ru-RU') : '—' %></td>
+      <td><%= o.verification_date ? new Date(o.verification_date).toLocaleDateString('ru-RU') : '—' %></td>
+      <td>
+        <a href="/objects/<%= o.id %>">Просмотр</a>
+        <% if (roleName === 'admin') { %>
+        <a href="/objects/<%= o.id %>/edit">Редакт.</a>
+        <% } %>
+      </td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>

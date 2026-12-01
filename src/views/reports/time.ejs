@@ -1,0 +1,54 @@
+<div class="section-header">
+  <h1>История состояний объектов</h1>
+  <a href="/reports" class="btn">Назад к отчётам</a>
+</div>
+
+<form method="GET" class="filter-form">
+  <div class="form-row">
+    <div class="form-group">
+      <label for="object_id">Объект</label>
+      <select id="object_id" name="object_id">
+        <option value="">Все</option>
+        <% objects.forEach(o => { %>
+        <option value="<%= o.id %>" <%= filters.object_id == o.id ? 'selected' : '' %>><%= o.number %><%= o.full_address ? ' — ' + o.full_address : '' %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="mechanic_user_id">Механик</label>
+      <select id="mechanic_user_id" name="mechanic_user_id">
+        <option value="">Все</option>
+        <% mechanics.forEach(m => { %>
+        <option value="<%= m.id %>" <%= filters.mechanic_user_id == m.id ? 'selected' : '' %>><%= m.full_name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="date_from">Дата с</label>
+      <input type="date" id="date_from" name="date_from" value="<%= filters.date_from || '' %>">
+    </div>
+    <div class="form-group">
+      <label for="date_to">Дата по</label>
+      <input type="date" id="date_to" name="date_to" value="<%= filters.date_to || '' %>">
+    </div>
+  </div>
+</form>
+
+<table class="table">
+  <thead>
+    <tr><th>Дата</th><th>Объект</th><th>Изменил</th><th>Механик</th><th>Было</th><th>Стало</th><th>Причина</th></tr>
+  </thead>
+  <tbody>
+    <% records.forEach(r => { %>
+    <tr>
+      <td><%= new Date(r.changed_at).toLocaleString('ru-RU') %></td>
+      <td><% if (r.object_id) { %><a href="/objects/<%= r.object_id %>"><%= r.object_number || '—' %></a><% } else { %>—<% } %></td>
+      <td><%= r.user_name || '—' %></td>
+      <td><%= r.mechanic_name || '—' %></td>
+      <td><%= r.old_state_name || '—' %></td>
+      <td><%= r.new_state_name %></td>
+      <td><%= r.reason || '—' %></td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>
